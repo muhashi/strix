@@ -156,6 +156,31 @@ def test_agent_that_recorded_nothing_is_a_gap() -> None:
     assert [gap["agent_name"] for gap in silent] == ["recon"]
 
 
+@pytest.mark.parametrize(
+    ("skill", "risk_area"),
+    [
+        ("open_redirect", "Open Redirects"),
+        ("race_conditions", "Race conditions"),
+        ("insecure_file_uploads", "File uploads"),
+        ("weak_password_detection", "Weak passwords"),
+        ("weak_password_detection", "Default credentials"),
+        ("insecure_deserialization", "Insecure deserialisation"),
+        ("authentication_jwt", "Sessions management"),
+        ("sql_injection", "SQL injections"),
+        ("idor", "IDORs"),
+        ("idor", "Insecure direct object references"),
+        ("rce", "RCEs"),
+    ],
+)
+def test_plural_and_variant_phrasings_still_count_as_coverage(skill: str, risk_area: str) -> None:
+    """Whole-word matching must not turn a plural into a false coverage gap."""
+    doc = _document(
+        entries=[_entry(risk_area=risk_area, surface="/widget")],
+        agent_graph=_graph(metadata={"agent-1": {"skills": [skill]}}),
+    )
+    assert not [gap for gap in doc["gaps"] if gap["kind"] == "unrecorded_risk_class"]
+
+
 def test_needs_follow_up_is_carried_as_an_open_gap() -> None:
     doc = _document(
         entries=[_entry(outcome="needs_follow_up", evidence="Auth wall blocked testing.")]

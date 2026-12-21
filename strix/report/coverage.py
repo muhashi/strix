@@ -109,7 +109,7 @@ _SKILL_PHRASINGS: dict[str, tuple[str, ...]] = {
         "sensitive data",
         "data exposure",
     ),
-    "insecure_deserialization": ("deserialization",),
+    "insecure_deserialization": ("deserialization", "deserialisation"),
     "insecure_file_uploads": ("file upload",),
     "llm_prompt_injection": ("prompt injection",),
     "mass_assignment": ("mass assignment", "parameter binding"),
@@ -232,12 +232,32 @@ def _skill_phrasings(skill: str) -> list[list[str]]:
     return [terms for phrase in phrasings if (terms := _normalized(phrase).split())]
 
 
+def _same_word(token: str, term: str, *, allow_plural: bool) -> bool:
+    """Whole-word equality, optionally tolerating a plural on *token*."""
+    if token == term:
+        return True
+    return allow_plural and token in {f"{term}s", f"{term}es"}
+
+
 def _contains_phrase(tokens: list[str], terms: list[str]) -> bool:
-    """Whether *terms* appear in *tokens* as a contiguous run of whole words."""
+    """Whether *terms* appear in *tokens* as a contiguous run of whole words.
+
+    The final word may be plural ("race conditions", "file uploads", "IDORs"):
+    agents write the plural as often as the singular, and a missed plural
+    would publish a false coverage gap. Plurals are matched by exact suffix on
+    a whole token, never by substring, so "source" still isn't ``rce``.
+    """
     width = len(terms)
     if not width:
         return False
-    return any(tokens[i : i + width] == terms for i in range(len(tokens) - width + 1))
+    for start in range(len(tokens) - width + 1):
+        window = tokens[start : start + width]
+        if all(
+            _same_word(token, term, allow_plural=index == width - 1)
+            for index, (token, term) in enumerate(zip(window, terms, strict=True))
+        ):
+            return True
+    return False
 
 
 def _entry_is_about(entry: dict[str, Any], phrasings: list[list[str]]) -> bool:
