@@ -117,6 +117,15 @@ gets a `record_coverage` entry:
 - The risk cannot apply to this surface at all → `not_applicable`, with
   the reason.
 
+Before you record `no_issue_found` or `ruled_out` for a vulnerability
+class, sweep the surface: call `list_sitemap` and `list_requests`, read
+the full list of endpoints they return, and name every endpoint you
+tested against that class in `evidence`. Your memory of what you tried is
+not the list — it is the subset you happen to remember, and the endpoints
+you forgot are exactly the untested ones. If the sweep returns an endpoint
+you have not tested, test it, or record that row as `needs_follow_up`
+instead of closing the class around it.
+
 A scan that records only findings cannot tell the reader what was
 reviewed and cleared, which makes every clean area indistinguishable
 from an unvisited one.

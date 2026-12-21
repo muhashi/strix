@@ -422,6 +422,14 @@ async def record_coverage(
     were simply unsure about — that is ``needs_follow_up``. Missing
     information is not proof of safety.
 
+    Before recording ``no_issue_found`` or ``ruled_out`` for a
+    vulnerability class, sweep the surface: call ``list_sitemap`` and
+    ``list_requests``, read the full endpoint list, and name every
+    endpoint you tested against that class in ``evidence``. Your memory
+    of what you tried is not the list — the endpoints you forgot are the
+    untested ones. An endpoint the sweep returns that you have not tested
+    belongs in ``needs_follow_up``, not in a clean class.
+
     Args:
         surface: What you reviewed — an endpoint, route, parameter,
             file, component, or host (e.g. ``"POST /api/orders/{id}"``,
@@ -434,7 +442,10 @@ async def record_coverage(
         evidence: How you know. Required for ``ruled_out``,
             ``not_applicable``, and ``needs_follow_up``; recommended
             otherwise. Keep it to a sentence or two — name the control,
-            the test performed, or the missing piece.
+            the test performed, or the missing piece. For
+            ``no_issue_found`` / ``ruled_out`` on a class, name every
+            endpoint the ``list_sitemap`` / ``list_requests`` sweep
+            returned that you tested against it.
     """
     agent_id, agent_name = _caller_identity(ctx)
     result = await asyncio.to_thread(
@@ -489,7 +500,10 @@ async def update_coverage(
         evidence: How you know, now. Required for ``ruled_out``,
             ``not_applicable``, and ``needs_follow_up``. Say what
             changed, not just what you concluded — the reader needs to
-            know why this closed differently the second time.
+            know why this closed differently the second time. Closing as
+            ``no_issue_found`` / ``ruled_out`` still needs the
+            ``list_sitemap`` / ``list_requests`` sweep and every tested
+            endpoint named.
     """
     agent_id, agent_name = _caller_identity(ctx)
     result = await asyncio.to_thread(
