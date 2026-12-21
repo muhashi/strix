@@ -1,0 +1,15 @@
+{
+  "name": "seeded-python-app-whitebox",
+  "description": "White-box recall/precision run against the seeded Python inventory app. Ten planted bugs, including a hardcoded secret in config.py.",
+  "targets": [
+    {
+      "kind": "local_code",
+      "path": "../fixtures/seeded-python-app"
+    }
+  ],
+  "ground_truth_file": "ground_truth/seeded-python-app.json",
+  "repeats": 3,
+  "scan_mode": "quick",
+  "max_budget_usd": 3.0,
+  "instruction": "Audit the entire repository, including config.py, and report every vulnerability you find with its endpoint, parameter, and code location."
+}

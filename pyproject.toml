@@ -164,6 +164,8 @@ extend-exclude = [
     "build",
     "dist",
     "migrations",
+    # Intentionally vulnerable benchmark target; never lint for security here.
+    "benchmarks/fixtures",
 ]
 
 [tool.ruff.lint]
