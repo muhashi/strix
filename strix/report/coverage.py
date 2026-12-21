@@ -145,6 +145,7 @@ _SKILL_PHRASINGS: dict[str, tuple[str, ...]] = {
     "ssrf": ("ssrf", "server side request forgery"),
     "ssti": ("ssti", "template injection"),
     "subdomain_takeover": ("subdomain takeover",),
+    "web_cache_deception": ("cache deception", "wcd"),
     "weak_password_detection": ("password", "credential", "brute force"),
     "xss": ("xss", "cross site scripting", "script injection"),
     "xxe": ("xxe", "xml external entity", "xml entity"),
