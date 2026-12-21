@@ -98,6 +98,3 @@ schema.graphql
 /.benchmarks/
 /references/
 /strix_runs_main/
-
-# Generated benchmark scan artifacts and scores
-benchmarks/results/
