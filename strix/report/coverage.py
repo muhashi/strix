@@ -70,10 +70,11 @@ _RISK_SKILL_CATEGORY = "vulnerabilities"
 #: Matching a skill to a row is textual, and a skill's filename is not how a
 #: pentester writes the class down: an agent carrying ``path_traversal_lfi_rfi``
 #: records "Path Traversal", and one carrying ``weak_password_detection``
-#: records "weak password policy". A row matches when it contains every word
-#: of *any one* phrasing here. Skills absent from this map fall back to their
-#: own words, so a new skill is merely matched strictly, never crashed on —
-#: but add an entry, because a false gap asserts something untrue in a report.
+#: records "weak password policy". A row matches when any one phrasing here
+#: appears as whole words, with multi-word phrasings contiguous. Skills absent
+#: from this map fall back to their own words, so a new skill is merely matched
+#: strictly, never crashed on — but add an entry, because a false gap asserts
+#: something untrue in a report.
 _SKILL_PHRASINGS: dict[str, tuple[str, ...]] = {
     "agentic_system_security": (
         "agentic",
@@ -231,10 +232,25 @@ def _skill_phrasings(skill: str) -> list[list[str]]:
     return [terms for phrase in phrasings if (terms := _normalized(phrase).split())]
 
 
+def _contains_phrase(tokens: list[str], terms: list[str]) -> bool:
+    """Whether *terms* appear in *tokens* as a contiguous run of whole words."""
+    width = len(terms)
+    if not width:
+        return False
+    return any(tokens[i : i + width] == terms for i in range(len(tokens) - width + 1))
+
+
 def _entry_is_about(entry: dict[str, Any], phrasings: list[list[str]]) -> bool:
-    """True when a ledger row plausibly concerns any phrasing of a risk class."""
-    haystack = _normalized(f"{entry.get('risk_area', '')} {entry.get('surface', '')}")
-    return any(all(term in haystack for term in terms) for terms in phrasings)
+    """True when a ledger row plausibly concerns any phrasing of a risk class.
+
+    Matching is token-based, never substring-based: ``rce`` is a whole word,
+    so "source", "force" and "resource" do not count as RCE coverage, and
+    ``idor`` does not match "corridor". Multi-word phrasings must appear as a
+    contiguous run, so "direct object reference" is not satisfied by those
+    three words scattered across the row.
+    """
+    tokens = _normalized(f"{entry.get('risk_area', '')} {entry.get('surface', '')}").split()
+    return any(_contains_phrase(tokens, terms) for terms in phrasings)
 
 
 def skill_coverage_gaps(

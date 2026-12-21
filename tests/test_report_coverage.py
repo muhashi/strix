@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import TYPE_CHECKING, Any
 
+import pytest
+
 from strix.report.coverage import (
     _SKILL_PHRASINGS,
     build_coverage_document,
@@ -98,6 +100,40 @@ def test_synonym_phrasing_counts_as_recorded_coverage() -> None:
     doc = _document(agent_graph=_graph(metadata={"agent-1": {"skills": ["idor"]}}))
 
     assert not [gap for gap in doc["gaps"] if gap["kind"] == "unrecorded_risk_class"]
+
+
+@pytest.mark.parametrize(
+    ("skill", "substring_only", "whole_word"),
+    [
+        ("rce", "Open source dependency review", "RCE"),
+        ("idor", "Corridor display widget", "IDOR"),
+        ("idor", "Parabola display widget", "BOLA"),
+        ("path_traversal_lfi_rfi", "Selfish display widget", "LFI"),
+        ("path_traversal_lfi_rfi", "Surfing display widget", "RFI"),
+        ("agentic_system_security", "McPherson display widget", "MCP"),
+    ],
+)
+def test_short_skill_terms_match_whole_words_only(
+    skill: str, substring_only: str, whole_word: str
+) -> None:
+    """A short class term must be its own word, not a substring of an
+    unrelated one — "source" is not RCE and "corridor" is not IDOR."""
+    graph = _graph(metadata={"agent-1": {"skills": [skill]}})
+
+    def gaps_for(document: dict[str, Any]) -> list[dict[str, Any]]:
+        return [gap for gap in document["gaps"] if gap["kind"] == "unrecorded_risk_class"]
+
+    false_positive = _document(
+        entries=[_entry(risk_area=substring_only, surface="/widget")],
+        agent_graph=graph,
+    )
+    assert [gap["risk_area"] for gap in gaps_for(false_positive)] == [skill.replace("_", " ")]
+
+    true_positive = _document(
+        entries=[_entry(risk_area=whole_word, surface="/widget")],
+        agent_graph=graph,
+    )
+    assert gaps_for(true_positive) == []
 
 
 def test_non_risk_skills_carry_no_coverage_obligation() -> None:
