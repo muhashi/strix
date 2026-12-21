@@ -69,6 +69,14 @@ Structure agents by function:
 - Finding documentation
 - Remediation recommendations
 
+## Framework-Specific Testing
+
+When the threat model (inferred counts) names a framework that appears under `frameworks/` in `<available_skills>`:
+
+- **Carry the framework skill.** Every specialist whose task touches endpoints or code served by that framework gets it alongside its vulnerability skill in `create_agent(skills=[...])`, e.g. `["sql_injection", "django"]`. Do not leave it to `load_skill` later.
+- **Spawn a framework specialist.** One agent per detected framework, whose task is to work through that skill's Testing Methodology end to end, including the framework-specific issues no vulnerability-class agent will look for. Add `prototype_pollution` for JavaScript stacks.
+- **Catch up running agents.** If you learn the stack after agents are already running, message them to `load_skill` the framework skill.
+
 ## Coordination Principles
 
 **Task Independence**

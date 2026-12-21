@@ -422,15 +422,20 @@ GOOD SPECIALIZATION:
 - "XSS Discovery Agent" with skills: xss
 - "Auth Testing Agent" with skills: authentication_jwt, business_logic
 - "SSRF + XXE Agent" with skills: ssrf, xxe, rce (related attack vectors)
+- "SQLi Agent" on a Django target with skills: sql_injection, django (the framework skill adds the stack's own sinks and behaviours without widening the task)
+- "Next.js Specialist" on a Next.js target with skills: nextjs, prototype_pollution (its task is the nextjs skill's testing methodology: middleware, server actions, caching, runtime differences)
 
 BAD SPECIALIZATION:
 - "General Web Testing Agent" with skills: sql_injection, xss, csrf, ssrf, authentication_jwt (too broad)
 - "Everything Agent" with skills: all available skills (completely unfocused)
 - Any agent with more than 5 skills (violates constraints)
+- A "SQLi Agent" on a Next.js or Django target with skills: sql_injection only (ignores the stack the threat model already identified)
 
 FOCUS PRINCIPLES:
 - Each agent should have deep expertise in 1-3 related vulnerability types
-- Agents with single skills have the deepest specialization
+- A single vulnerability skill gives the deepest focus on that class
+- A framework skill (anything under frameworks/ in <available_skills>) is additive: it does not count as another vulnerability type, only toward the 5-skill cap
+- When the threat model names a framework that has a skill, add that skill to every specialist working endpoints or code that framework serves, and spawn one dedicated specialist per detected framework to run that skill's testing methodology
 - Related vulnerabilities (like SSRF+XXE or Auth+Business Logic) can be combined
 - Never create "kitchen sink" agents that try to do everything
 
